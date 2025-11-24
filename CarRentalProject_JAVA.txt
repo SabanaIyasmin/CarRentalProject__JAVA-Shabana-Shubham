@@ -1,0 +1,197 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Car Class
+class Car {
+    int carId;
+    String brand;
+    String model;
+    double pricePerDay;
+    boolean isAvailable;
+
+    public Car(int carId, String brand, String model, double pricePerDay) {
+        this.carId = carId;
+        this.brand = brand;
+        this.model = model;
+        this.pricePerDay = pricePerDay;
+        this.isAvailable = true;
+    }
+
+    public void displayCar() {
+        System.out.printf("ID: %d | %s %s | ₹%.2f/day | Available: %s\n",
+                carId, brand, model, pricePerDay, isAvailable ? "Yes" : "No");
+    }
+}
+
+// Booking Class
+class Booking {
+    int bookingId;
+    Car car;
+    String customerName;
+    int days;
+    double totalCost;
+    boolean isReturned;
+
+    public Booking(int bookingId, Car car, String customerName, int days) {
+        this.bookingId = bookingId;
+        this.car = car;
+        this.customerName = customerName;
+        this.days = days;
+        this.totalCost = days * car.pricePerDay;
+        this.isReturned = false;
+    }
+
+    public void displayBooking() {
+        System.out.printf("Booking ID: %d | Customer: %s | Car: %s %s | Days: %d | Cost: ₹%.2f | Returned: %s\n",
+                bookingId, customerName, car.brand, car.model, days, totalCost,
+                isReturned ? "Yes" : "No");
+    }
+}
+
+// Main System Class
+public class CarRentalSystem {
+
+    static ArrayList<Car> cars = new ArrayList<>();
+    static ArrayList<Booking> bookings = new ArrayList<>();
+    static int bookingCounter = 1;
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        // Default Cars
+        cars.add(new Car(1, "Toyota", "Innova", 2500));
+        cars.add(new Car(2, "Hyundai", "Creta", 2000));
+        cars.add(new Car(3, "Maruti", "Swift", 1500));
+
+        while (true) {
+            System.out.println("\n===== CAR RENTAL MANAGEMENT SYSTEM =====");
+            System.out.println("1. View Available Cars");
+            System.out.println("2. Add New Car");
+            System.out.println("3. Book a Car");
+            System.out.println("4. View Bookings");
+            System.out.println("5. Return a Car");
+            System.out.println("6. Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    viewAvailableCars();
+                    break;
+                case 2:
+                    addCar(sc);
+                    break;
+                case 3:
+                    bookCar(sc);
+                    break;
+                case 4:
+                    viewBookings();
+                    break;
+                case 5:
+                    returnCar(sc);
+                    break;
+                case 6:
+                    System.out.println("Thank you for using Car Rental System!");
+                    return;
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    // View available cars
+    static void viewAvailableCars() {
+        System.out.println("\n--- AVAILABLE CARS ---");
+        for (Car c : cars) {
+            if (c.isAvailable)
+                c.displayCar();
+        }
+    }
+
+    // Add new car
+    static void addCar(Scanner sc) {
+        System.out.print("Enter Car ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        System.out.print("Enter Brand: ");
+        String brand = sc.nextLine();
+
+        System.out.print("Enter Model: ");
+        String model = sc.nextLine();
+
+        System.out.print("Enter Price Per Day: ");
+        double price = sc.nextDouble();
+
+        cars.add(new Car(id, brand, model, price));
+        System.out.println("Car added successfully!");
+    }
+
+    // Book a car
+    static void bookCar(Scanner sc) {
+        viewAvailableCars();
+        System.out.print("Enter Car ID to book: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        Car selectedCar = null;
+        for (Car c : cars) {
+            if (c.carId == id && c.isAvailable) {
+                selectedCar = c;
+                break;
+            }
+        }
+
+        if (selectedCar == null) {
+            System.out.println("Car not available!");
+            return;
+        }
+
+        System.out.print("Enter Customer Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter number of days: ");
+        int days = sc.nextInt();
+
+        Booking booking = new Booking(bookingCounter++, selectedCar, name, days);
+        bookings.add(booking);
+        selectedCar.isAvailable = false;
+
+        System.out.println("\nBooking Successful!");
+        booking.displayBooking();
+    }
+
+    // View all bookings
+    static void viewBookings() {
+        System.out.println("\n--- ALL BOOKINGS ---");
+        for (Booking b : bookings) {
+            b.displayBooking();
+        }
+    }
+
+    // Return car
+    static void returnCar(Scanner sc) {
+        System.out.print("Enter Booking ID: ");
+        int bid = sc.nextInt();
+
+        Booking booking = null;
+        for (Booking b : bookings) {
+            if (b.bookingId == bid) {
+                booking = b;
+                break;
+            }
+        }
+
+        if (booking == null || booking.isReturned) {
+            System.out.println("Invalid booking!");
+            return;
+        }
+
+        booking.isReturned = true;
+        booking.car.isAvailable = true;
+
+        System.out.println("Car returned successfully!");
+        System.out.println("Total Charges: ₹" + booking.totalCost);
+    }
+}
